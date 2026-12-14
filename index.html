@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QuizMaster Neo - Full-Stack MySQL & FEE-II Evaluation Suite">
+  <title>QuizMaster Neo | Full-Stack FEE-II & DBMS Suite</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div class="mesh-glow mesh-1"></div>
+  <div class="mesh-glow mesh-2"></div>
+  <div class="mesh-glow mesh-3"></div>
+
+  <header class="navbar">
+    <div class="brand" id="brandHomeBtn" style="cursor: pointer;">
+      <div class="logo">Q</div>
+      <div>
+        <h1>QuizMaster <span class="logo-accent">Neo</span></h1>
+        <p id="dbStatusBadge">🟡 Checking MySQL Backend...</p>
+      </div>
+    </div>
+
+    <nav class="nav-actions">
+      <button id="navQuizTab" class="nav-tab-btn active" type="button">🎯 Assessment</button>
+      <button id="navBankTab" class="nav-tab-btn" type="button">📚 Question Bank (CRUD)</button>
+      <button id="navLeaderboardTab" class="nav-tab-btn" type="button">🏆 Leaderboard & Logs</button>
+      <button id="navDbmsTab" class="nav-tab-btn" type="button">🗄️ DBMS & SQL</button>
+      <button id="soundToggleBtn" class="icon-chip-btn" type="button" title="Toggle Audio Feedback">🔊</button>
+      <button id="openModalBtn" class="create-chip-btn" type="button">
+        <span>✨ Add Question</span>
+      </button>
+      <button id="themeBtn" class="icon-chip-btn" type="button" aria-label="Toggle Theme">🌙</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Screen 1: Student Details & Setup -->
+    <section id="startScreen" class="screen card active-screen">
+      <div class="pill-highlight">🎓 FULL-STACK MYSQL + FEE-II EVALUATION SUITE</div>
+      <div class="quiz-hero-icon">📋</div>
+      <h2 class="hero-title">Candidate Assessment Test</h2>
+      <p class="subtitle">Enter your candidate credentials below to start your timed 10-question evaluation connected directly to MySQL.</p>
+
+      <div class="student-form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="studentName">Student Full Name *</label>
+            <input type="text" id="studentName" placeholder="e.g., Yashvi Arora" required autocomplete="name">
+            <span class="field-error" id="nameError"></span>
+          </div>
+          <div class="form-group">
+            <label for="studentRoll">Roll Number / UID *</label>
+            <input type="text" id="studentRoll" placeholder="e.g., 2510990871" required autocomplete="off">
+            <span class="field-error" id="rollError"></span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="categoryFilter">Assessment Track</label>
+            <select id="categoryFilter">
+              <option value="All">🌈 All Tracks (Comprehensive 10Q Mix)</option>
+              <option value="HTML & CSS">🎨 HTML5 & CSS3 Layout</option>
+              <option value="JavaScript ES6+">⚡ JavaScript ES6+ & Async</option>
+              <option value="React & State">⚛️ React, Hooks & Router</option>
+              <option value="Web APIs & Async">🌐 REST APIs, CRUD & Testing</option>
+              <option value="DBMS & SQL">🗄️ DBMS, Normalization & SQL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="difficultyFilter">Challenge Mode</label>
+            <select id="difficultyFilter">
+              <option value="All">⚡ Adaptive Dynamic Mix</option>
+              <option value="Easy">🌱 Beginner Essentials</option>
+              <option value="Medium" selected>🔥 Intermediate Standard</option>
+              <option value="Hard">💀 Advanced Hardcore</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card neon-blue">
+          <span class="feat-icon">🎯</span>
+          <div>
+            <strong>10 Questions</strong>
+            <small id="poolCountLabel">Pool Ready</small>
+          </div>
+        </div>
+        <div class="feature-card neon-purple">
+          <span class="feat-icon">⏱️</span>
+          <div>
+            <strong>15s per Question</strong>
+            <small>Adaptive auto-timer</small>
+          </div>
+        </div>
+        <div class="feature-card neon-pink">
+          <span class="feat-icon">🗄️</span>
+          <div>
+            <strong>MySQL 3NF</strong>
+            <small>Stored Proc + Trigger</small>
+          </div>
+        </div>
+        <div class="feature-card neon-green">
+          <span class="feat-icon">🔍</span>
+          <div>
+            <strong>Clean Review</strong>
+            <small>Uncluttered mistakes log</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="startBtn" class="primary-btn glow-btn" type="button">Begin Evaluation Round →</button>
+        <button id="fetchApiBtn" class="api-btn" type="button">
+          <span class="btn-spinner hidden" id="apiSpinner"></span>
+          <span>⚡ Import Online Trivia (REST API)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Active Timed Quiz -->
+    <section id="quizScreen" class="screen card hidden">
+      <div class="quiz-top">
+        <div class="badge-cluster">
+          <span id="questionCategoryBadge" class="cat-pill">Track</span>
+          <span id="difficultyBadge" class="diff-pill">Standard</span>
+          <span id="questionNumber" class="status-indicator">Question 1 of 10</span>
+        </div>
+
+        <div class="timer-container">
+          <svg class="timer-svg" viewBox="0 0 44 44">
+            <circle class="timer-bg-circle" cx="22" cy="22" r="18"></circle>
+            <circle id="timerRing" class="timer-fg-circle" cx="22" cy="22" r="18"></circle>
+          </svg>
+          <span id="timerText" class="timer-number">15</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-label="Progress bar">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+
+      <div class="candidate-bar">
+        <span>👤 Candidate: <strong id="activeCandidateName">-</strong></span>
+        <span>🆔 UID: <strong id="activeCandidateRoll">-</strong></span>
+      </div>
+
+      <div class="question-area">
+        <h2 id="questionText">Loading prompt...</h2>
+        <div id="options" class="options"></div>
+      </div>
+
+      <div class="quiz-footer-actions">
+        <button id="quitBtn" class="ghost-danger-btn" type="button">✕ Quit Round</button>
+        <button id="nextBtn" class="primary-btn next-btn" type="button" disabled>
+          Next Question →
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Structured Evaluation Scoreboard & Clean Review -->
+    <section id="resultScreen" class="screen card hidden">
+      <div class="result-icon-banner" id="resultIcon">🎉</div>
+      <p class="eyebrow">FINAL EVALUATION REPORT</p>
+      <h2>Official Scorecard</h2>
+
+      <div class="student-scorecard-profile">
+        <div class="profile-main">
+          <div class="avatar-badge">🎓</div>
+          <div class="profile-text">
+            <h3 id="scorecardName">Student Name</h3>
+            <p>Roll No / UID: <span id="scorecardRoll">N/A</span> • Date: <span id="scorecardDate">N/A</span></p>
+          </div>
+        </div>
+        <div class="profile-status" id="scorecardBadge">VERIFIED</div>
+      </div>
+
+      <div class="score-circle-container">
+        <div class="score-circle">
+          <strong id="score">0/10</strong>
+          <span id="percentage">0%</span>
+        </div>
+      </div>
+
+      <p id="resultMessage" class="result-message"></p>
+
+      <div class="result-stats">
+        <div class="stat-card stat-correct">
+          <span>Correct Answers</span>
+          <strong id="correctCount">0</strong>
+        </div>
+        <div class="stat-card stat-wrong">
+          <span>Wrong / Timeouts</span>
+          <strong id="wrongCount">0</strong>
+        </div>
+        <div class="stat-card stat-accuracy">
+          <span>Final Accuracy</span>
+          <strong id="accuracyRate">0%</strong>
+        </div>
+        <div class="stat-card stat-best">
+          <span>Personal Best</span>
+          <strong id="bestScore">0/10</strong>
+        </div>
+      </div>
+
+      <div class="review-wrapper">
+        <div class="review-header">
+          <div>
+            <h3>Question-by-Question Analysis</h3>
+            <p class="review-subtitle">Review every answered question with highlighted choices</p>
+          </div>
+          <div class="review-legend">
+            <span class="legend-item"><span class="legend-dot pass"></span> Correct</span>
+            <span class="legend-item"><span class="legend-dot fail"></span> Mistake</span>
+          </div>
+        </div>
+
+        <div id="cleanReviewList" class="clean-review-list"></div>
+      </div>
+
+      <div class="history-accordion">
+        <h3>Previous Candidate Attempts</h3>
+        <ul id="historyList" class="history-list">
+          <li class="empty-state">No recent records available.</li>
+        </ul>
+      </div>
+
+      <div class="result-actions">
+        <button id="printBtn" class="secondary-btn" type="button">🖨️ Print / Save Scorecard</button>
+        <button id="restartBtn" class="primary-btn glow-btn" type="button">↻ Start New Attempt</button>
+        <button id="homeBtn" class="secondary-btn" type="button">Dashboard Home</button>
+        <button id="clearDataBtn" class="ghost-danger-btn" type="button">Clear Local Cache</button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Question Bank CRUD -->
+    <section id="bankScreen" class="screen card hidden">
+      <div class="section-header-row">
+        <div>
+          <span class="pill-highlight" style="margin-bottom: 6px;">MYSQL + LOCALSTORAGE CRUD • DEBOUNCE</span>
+          <h2>Question Bank Manager</h2>
+          <p class="subtitle" style="margin: 0; text-align: left;">Create, search (debounced), filter, sort, and delete questions synced with MySQL.</p>
+        </div>
+        <button id="bankAddBtn" class="primary-btn" type="button">+ Create Question</button>
+      </div>
+
+      <div class="bank-controls">
+        <input type="text" id="bankSearchInput" class="bank-input" placeholder="🔍 Search questions (debounced 250ms)...">
+        <select id="bankCategoryFilter" class="bank-select">
+          <option value="All">All Categories</option>
+          <option value="HTML & CSS">HTML & CSS</option>
+          <option value="JavaScript ES6+">JavaScript ES6+</option>
+          <option value="React & State">React & State</option>
+          <option value="Web APIs & Async">Web APIs & Async</option>
+          <option value="DBMS & SQL">DBMS & SQL</option>
+        </select>
+        <select id="bankSortSelect" class="bank-select">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="difficulty">By Difficulty</option>
+        </select>
+      </div>
+
+      <div id="bankListContainer" class="bank-list"></div>
+    </section>
+
+    <!-- Screen 5: Leaderboard & Trigger Audit Logs -->
+    <section id="leaderboardScreen" class="screen card hidden">
+      <div class="section-header-row">
+        <div>
+          <span class="pill-highlight" style="margin-bottom: 6px;">MYSQL VIEW & TRIGGER LOGS</span>
+          <h2>Candidate Leaderboard & Audit Trail</h2>
+          <p class="subtitle" style="margin: 0; text-align: left;">Fetched live from <code>vw_candidate_leaderboard</code> and <code>audit_logs</code> trigger table.</p>
+        </div>
+        <button id="backFromLeaderboardBtn" class="secondary-btn" type="button">← Back to Quiz</button>
+      </div>
+
+      <div class="table-container">
+        <h3 class="table-title">🏆 Top Performers (<code>vw_candidate_leaderboard</code>)</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>UID / Roll No</th>
+              <th>Candidate Name</th>
+              <th>Best Score</th>
+              <th>Avg Accuracy</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-container" style="margin-top: 26px;">
+        <h3 class="table-title">⚡ Database Trigger Audit Logs (<code>audit_logs</code>)</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Student UID</th>
+              <th>Trigger Event</th>
+              <th>Remarks</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Screen 6: DBMS Architecture & Procedural SQL Explorer -->
+    <section id="dbmsScreen" class="screen card hidden">
+      <div class="section-header-row">
+        <div>
+          <span class="pill-highlight" style="margin-bottom: 6px;">COURSE: 24CSE0209 — DATABASE MANAGEMENT SYSTEM</span>
+          <h2>Relational Schema (3NF) & Procedural SQL</h2>
+          <p class="subtitle" style="margin: 0; text-align: left;">Complete ER mapping, normalization, ACID transactions, triggers, functions, and cursors.</p>
+        </div>
+        <button id="copySqlBtn" class="primary-btn" type="button">📋 Copy SQL Script</button>
+      </div>
+
+      <div class="dbms-tabs">
+        <button class="dbms-tab active" data-tab="tab-schema" type="button">1. ER & 3NF Normalization</button>
+        <button class="dbms-tab" data-tab="tab-proc" type="button">2. Stored Procedure & ACID</button>
+        <button class="dbms-tab" data-tab="tab-trig" type="button">3. Trigger, Function & Cursor</button>
+      </div>
+
+      <div id="tab-schema" class="dbms-panel">
+        <div class="info-box">
+          <h4>Normalization Justification (1NF → 2NF → 3NF)</h4>
+          <ul>
+            <li><strong>1NF:</strong> Atomic columns enforced (options separated into <code>opt_a, opt_b, opt_c, opt_d</code>).</li>
+            <li><strong>2NF:</strong> Zero partial dependencies; every non-key attribute fully depends on its Primary Key.</li>
+            <li><strong>3NF:</strong> Transitive dependencies removed by decoupling <code>CATEGORIES</code> and <code>STUDENTS</code> from <code>QUESTIONS</code> and <code>EVALUATION_ATTEMPTS</code>.</li>
+          </ul>
+        </div>
+        <pre class="sql-code-block">STUDENTS (student_uid PK, full_name, department, created_at)
+CATEGORIES (category_id PK, category_name UNIQUE)
+QUESTIONS (question_id PK, category_id FK, difficulty, prompt, opt_a..d, correct_ans)
+EVALUATION_ATTEMPTS (attempt_id PK, student_uid FK, score, total_questions, accuracy_pct, result_status)
+AUDIT_LOGS (log_id PK, student_uid, action_type, remarks, logged_at)</pre>
+      </div>
+
+      <div id="tab-proc" class="dbms-panel hidden">
+        <pre class="sql-code-block">DELIMITER //
+CREATE PROCEDURE sp_submit_quiz_attempt(
+    IN p_uid VARCHAR(20), IN p_name VARCHAR(100), IN p_score INT, IN p_total INT
+)
+BEGIN
+    DECLARE v_pct DECIMAL(5,2);
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Transaction Failed: Rolling back.';
+    END;
+
+    START TRANSACTION;
+        INSERT IGNORE INTO students (student_uid, full_name) VALUES (p_uid, p_name);
+        SET v_pct = (p_score / p_total) * 100;
+        INSERT INTO evaluation_attempts (student_uid, score, total_questions, accuracy_pct, result_status)
+        VALUES (p_uid, p_score, p_total, v_pct, IF(v_pct >= 50, 'PASSED', 'NEEDS REVISION'));
+    COMMIT;
+END //
+DELIMITER ;</pre>
+      </div>
+
+      <div id="tab-trig" class="dbms-panel hidden">
+        <pre class="sql-code-block">-- TRIGGER: Auto Audit Log on Attempt Insert
+CREATE TRIGGER trg_after_attempt_insert
+AFTER INSERT ON evaluation_attempts FOR EACH ROW
+BEGIN
+    INSERT INTO audit_logs (student_uid, action_type, remarks)
+    VALUES (NEW.student_uid, 'EVALUATION_SUBMITTED', CONCAT('Scored ', NEW.score, '/', NEW.total_questions));
+END;
+
+-- FUNCTION: Calculate Candidate Grade
+CREATE FUNCTION fn_get_grade(p_score INT, p_total INT) RETURNS VARCHAR(20) DETERMINISTIC
+BEGIN
+    DECLARE v_pct DECIMAL(5,2) DEFAULT (p_score / p_total) * 100;
+    RETURN IF(v_pct >= 80, 'Distinction (A+)', IF(v_pct >= 50, 'Pass (B)', 'Needs Revision'));
+END;</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Question -->
+  <div id="customModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal card">
+      <div class="modal-header">
+        <h3 id="modalTitle">✨ Add Question to MySQL & Pool</h3>
+        <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close dialog">&times;</button>
+      </div>
+      
+      <form id="addQuestionForm" novalidate>
+        <div class="form-group">
+          <label for="newQuestion">Question Prompt *</label>
+          <input type="text" id="newQuestion" placeholder="e.g., What is Virtual DOM in React?" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="newCategory">Track *</label>
+            <select id="newCategory" required>
+              <option value="React & State">React & State</option>
+              <option value="DBMS & SQL">DBMS & SQL</option>
+              <option value="JavaScript ES6+">JavaScript ES6+</option>
+              <option value="HTML & CSS">HTML & CSS</option>
+              <option value="Web APIs & Async">Web APIs & Async</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="newDifficulty">Difficulty *</label>
+            <select id="newDifficulty" required>
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Options (Select correct radio) *</label>
+          <div class="option-input-grid">
+            <div class="opt-field">
+              <input type="radio" name="correctOpt" value="0" checked title="Mark as correct">
+              <input type="text" id="opt0" placeholder="Option 1" required>
+            </div>
+            <div class="opt-field">
+              <input type="radio" name="correctOpt" value="1" title="Mark as correct">
+              <input type="text" id="opt1" placeholder="Option 2" required>
+            </div>
+            <div class="opt-field">
+              <input type="radio" name="correctOpt" value="2" title="Mark as correct">
+              <input type="text" id="opt2" placeholder="Option 3" required>
+            </div>
+            <div class="opt-field">
+              <input type="radio" name="correctOpt" value="3" title="Mark as correct">
+              <input type="text" id="opt3" placeholder="Option 4" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="ghost-btn">Cancel</button>
+          <button type="submit" class="primary-btn">Save to Database</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>QuizMaster Neo • Full-Stack Node.js + MySQL + FEE-II Evaluation Suite</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
